@@ -1,0 +1,22 @@
+{
+  "nome_da_pagina": "NOME DA PAGINA",
+  "arroba": "@nome_da_pagina",
+  "idioma": "português do Brasil",
+  "tema": "curiosidades e vídeos aleatórios impressionantes",
+  "hashtags_reserva": "#curiosidades #fatos #vocesabia #mundo #incrivel",
+  "perfis_fonte": [],
+  "reels_por_perfil": 5,
+  "revisar_antes_de_postar": true,
+  "titulo_na_tela": false,
+  "duracao_maxima_seg": 90,
+  "videos_por_rodada": 4,
+  "estoque_maximo_na_fila": 30,
+  "posts_por_dia": 3,
+  "intervalo_minimo_min": 180,
+  "hora_inicio_utc": 14,
+  "hora_fim_utc": 2,
+  "buscas_automaticas": {
+    "nasa": [],
+    "pexels": []
+  }
+}
