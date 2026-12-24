@@ -13,7 +13,7 @@ doc "LINKS" no Drive ───────────┘     baixa, monta 1080x
 
 - **Conta reserva** só baixa. **A página** só posta. Nunca a mesma conta.
 - `historico.json` no Drive guarda tudo que já entrou: nada é baixado duas vezes.
-- Pasta `revisar`: no começo tudo passa por você. Quando confiar, troque
+- Pasta `revisar`: só é usada com `revisar_antes_de_postar` = `true` (hoje está `false`: aprovação direta). Quando confiar, troque
   `revisar_antes_de_postar` para `false` no `config.json` e vai direto pra fila.
 - Se o job cair no meio da publicação, o vídeo vai para `erro` em vez de ser
   postado de novo. Na dúvida, não posta duas vezes.

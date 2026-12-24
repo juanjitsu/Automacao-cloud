@@ -33,6 +33,10 @@ def main(drive=None, cfg=None, gerar=legenda.gerar):
     FALHAS.clear()
     hist = drive.ler_historico()
     destino = "revisar" if cfg["revisar_antes_de_postar"] else "fila"
+    if destino == "fila":
+        # Aprovação direta: o que ficou esperando revisão também vai pra fila.
+        for f in drive.listar("revisar"):
+            drive.mover(f["id"], "revisar", "fila")
     vaga = cfg["estoque_maximo_na_fila"] - len(drive.listar("fila")) - len(drive.listar("revisar"))
     limite = min(cfg["videos_por_rodada"], vaga)
     if limite <= 0:

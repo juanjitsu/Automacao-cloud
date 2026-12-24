@@ -4,6 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 import abastecer, comum, fontes, legenda, publicar, video
 
 CFG = comum.config()
+REV = dict(CFG, revisar_antes_de_postar=True)
 
 class Falso:
     def __init__(s): s.p = {n: [] for n in comum.PASTAS}; s.h = {}; s.links = ""; s.abertos = set()
@@ -42,9 +43,9 @@ def test_render(tmp_path, tam, audio):
 def test_abastecer_e_nao_repete(tmp_path):
     d = Falso(); d.p["entrada"].append(dict(id=clipe(tmp_path / "e.mp4"), name="e.mp4"))
     g = lambda i, q, c: ("Olha isso", "Legenda")
-    assert abastecer.main(d, CFG, g) == 0
+    assert abastecer.main(d, REV, g) == 0
     assert len(d.p["revisar"]) == 1 and not d.p["entrada"] and len(d.p["postados"]) == 1
-    abastecer.main(d, CFG, g); assert len(d.p["revisar"]) == 1
+    abastecer.main(d, REV, g); assert len(d.p["revisar"]) == 1
 
 def test_barrado_vai_para_erro(tmp_path):
     d = Falso(); d.p["entrada"].append(dict(id=clipe(tmp_path / "e.mp4"), name="e.mp4"))
@@ -94,7 +95,7 @@ def test_cookies_vencidos_falha_o_job(tmp_path, monkeypatch):
     def vencido(n, q): raise fontes.CookiesVencidos("x"); yield
     monkeypatch.setattr(fontes, "perfil", vencido)
     d = Falso(); d.p["entrada"].append(dict(id=clipe(tmp_path / "e.mp4"), name="e.mp4"))
-    cfg = dict(CFG, perfis_fonte=["fonte"])
+    cfg = dict(REV, perfis_fonte=["fonte"])
     assert abastecer.main(d, cfg, lambda *a: ("T", "L")) == 1 and len(d.p["revisar"]) == 1
 
 def test_clipe_final(tmp_path):
@@ -108,3 +109,8 @@ def test_legenda_bilingue():
     _, l = legenda.limpar({"legenda": "Onda gigante", "legenda_en": "Giant wave", "hashtags": "#surf"}, cfg, "🎥 @x")
     assert l.startswith("🇧🇷 Onda gigante\n\n\n🇺🇸 Giant wave") and l.endswith("#surf")
     with pytest.raises(ValueError): legenda.limpar({"legenda": "a"}, cfg, "")
+
+def test_aprovacao_direta_esvazia_revisar(tmp_path):
+    d = Falso(); d.p["revisar"].append(item())
+    abastecer.main(d, dict(CFG, revisar_antes_de_postar=False, buscas_automaticas={"nasa": [], "pexels": []}), lambda *a: ("T", "L"))
+    assert not d.p["revisar"] and len(d.p["fila"]) == 1

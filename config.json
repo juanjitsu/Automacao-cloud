@@ -14,7 +14,7 @@
     "alexhayesphoto"
   ],
   "reels_por_perfil": 5,
-  "revisar_antes_de_postar": true,
+  "revisar_antes_de_postar": false,
   "titulo_na_tela": false,
   "duracao_maxima_seg": 90,
   "videos_por_rodada": 4,
