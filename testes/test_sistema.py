@@ -58,6 +58,7 @@ def test_links_e_legenda():
     assert l.count("#") == 5 and "Vídeo: NASA" in l
 
 def test_ritmo():
+    CFG = dict(comum.config(), posts_por_dia=3, intervalo_minimo_min=180, hora_inicio_utc=14, hora_fim_utc=2)
     t = dt.datetime(2026, 12, 21, 1, tzinfo=dt.timezone.utc); h = lambda x: t - dt.timedelta(hours=x)
     assert publicar.pode_postar(t, [], CFG)[0]
     assert not publicar.pode_postar(t, [h(1)], CFG)[0]

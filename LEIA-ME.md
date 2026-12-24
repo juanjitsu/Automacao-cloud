@@ -25,10 +25,10 @@ doc "LINKS" no Drive ───────────┘     baixa, monta 1080x
 | workflow | quando | o que faz |
 |---|---|---|
 | 1. Verificar chaves | só manual | testa Drive, Instagram, IA e conta reserva, sem postar |
-| 2. Abastecer | 09:17 e 20:43 UTC | baixa e prepara até 4 vídeos |
-| 3. Publicar | 6x por dia | posta se couber na meta (3/dia, 3h entre posts) |
+| 2. Abastecer | 09:17 e 20:43 UTC | baixa e prepara até 5 vídeos |
+| 3. Publicar | 10x por dia | posta se couber na meta (6/dia, 100 min entre posts) |
 
-Nada roda sozinho até você criar a variável `LIGADO` = `true`
+Roda sozinho por padrão. Para pausar, crie a variável `LIGADO` = `false`
 (Settings → Secrets and variables → Actions → aba Variables).
 O botão "Run workflow" do Publicar posta na hora, ignorando horário e meta.
 

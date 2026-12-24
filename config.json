@@ -17,12 +17,12 @@
   "revisar_antes_de_postar": false,
   "titulo_na_tela": false,
   "duracao_maxima_seg": 90,
-  "videos_por_rodada": 4,
+  "videos_por_rodada": 5,
   "estoque_maximo_na_fila": 30,
-  "posts_por_dia": 3,
-  "intervalo_minimo_min": 180,
+  "posts_por_dia": 6,
+  "intervalo_minimo_min": 100,
   "hora_inicio_utc": 14,
-  "hora_fim_utc": 2,
+  "hora_fim_utc": 4,
   "buscas_automaticas": {
     "nasa": [],
     "pexels": []
