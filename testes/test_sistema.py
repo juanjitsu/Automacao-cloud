@@ -115,3 +115,8 @@ def test_aprovacao_direta_esvazia_revisar(tmp_path):
     d = Falso(); d.p["revisar"].append(item())
     abastecer.main(d, dict(CFG, revisar_antes_de_postar=False, buscas_automaticas={"nasa": [], "pexels": []}), lambda *a: ("T", "L"))
     assert not d.p["revisar"] and len(d.p["fila"]) == 1
+
+def test_anexar_outro(tmp_path):
+    video.anexar_outro(clipe(tmp_path / "a.mp4", "1080x1920", s=3), tmp_path / "b.mp4", clipe(tmp_path / "o.mp4", "720x1280", s=2, audio=False))
+    dur, som = video.sondar(tmp_path / "b.mp4")
+    assert som and 4.8 < dur < 5.3

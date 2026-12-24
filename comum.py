@@ -105,3 +105,9 @@ class Drive:
         corpo = io.BytesIO(json.dumps(hist, ensure_ascii=False, indent=1).encode())
         self.api.files().update(fileId=self._hist, media_body=MediaIoBaseUpload(
             corpo, mimetype="application/json")).execute()
+
+    def substituir(self, id_, caminho, **props):
+        from googleapiclient.http import MediaFileUpload
+        self.api.files().update(fileId=id_, body={"appProperties": props},
+                                media_body=MediaFileUpload(str(caminho), mimetype="video/mp4", resumable=True),
+                                fields="id").execute()

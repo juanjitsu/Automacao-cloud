@@ -113,3 +113,23 @@ def preparar(origem, destino, titulo, arroba, maximo, pasta, outro=None):
            "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "5M", "-bufsize", "10M",
            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart", str(destino)])
     return final
+
+
+def anexar_outro(origem, destino, outro=None):
+    """Cola o clipe final num vídeo que já está pronto (1080x1920), sem refazer a marca."""
+    outro = outro or OUTRO
+    _, tem_audio = sondar(origem)
+    d_out, audio_out = sondar(outro)
+    ent = ["-i", str(origem), "-i", str(outro)]
+    a0, a1, n = "[0:a:0]", "[1:a:0]", 2
+    if not tem_audio:
+        ent += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]; a0 = f"[{n}:a]"; n += 1
+    if not audio_out:
+        ent += ["-f", "lavfi", "-t", f"{d_out:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]; a1 = f"[{n}:a]"
+    aud = "aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo"
+    v = f"scale={L}:{A}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={L}:{A}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p"
+    filtro = (f"[0:v]{v}[v0];{a0}asetpts=PTS-STARTPTS,{aud}[a0];[1:v]{v}[v1];{a1}asetpts=PTS-STARTPTS,{aud}[a1];"
+              "[v0][a0][v1][a1]concat=n=2:v=1:a=1[o][s]")
+    rodar(["ffmpeg", "-y", "-v", "error", *ent, "-filter_complex", filtro, "-map", "[o]", "-map", "[s]", "-shortest",
+           "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "5M", "-bufsize", "10M",
+           "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart", str(destino)])

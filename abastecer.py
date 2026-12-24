@@ -64,7 +64,7 @@ def main(drive=None, cfg=None, gerar=legenda.gerar):
                 video.preparar(t / "original.mp4", t / "pronto.mp4", titulo if cfg["titulo_na_tela"] else "",
                                cfg["arroba"], cfg["duracao_maxima_seg"], t)
                 drive.enviar(t / "pronto.mp4", destino, f"{agora():%Y%m%d-%H%M%S}_{prontos + 1}.mp4", texto,
-                             {"estado": "pronto"})
+                             {"estado": "pronto", "outro": "1" if video.OUTRO.exists() else "0"})
                 situacao, prontos = "pronto", prontos + 1
             except Exception as e:
                 situacao = f"{'barrado' if isinstance(e, legenda.Barrado) else 'erro'}: {str(e)[:250]}"
