@@ -20,5 +20,6 @@
   "buscas_automaticas": {
     "nasa": [],
     "pexels": []
-  }
+  },
+  "legenda_bilingue": true
 }

@@ -101,3 +101,9 @@ def test_clipe_final(tmp_path):
     video.preparar(clipe(tmp_path / "a.mp4", "640x360"), tmp_path / "b.mp4", "", "@x", 3, tmp_path, outro=out)
     dur, som = video.sondar(tmp_path / "b.mp4")
     assert som and 4.8 < dur < 5.3
+
+def test_legenda_bilingue():
+    cfg = dict(CFG, legenda_bilingue=True)
+    _, l = legenda.limpar({"legenda": "Onda gigante", "legenda_en": "Giant wave", "hashtags": "#surf"}, cfg, "🎥 @x")
+    assert l.startswith("🇧🇷 Onda gigante\n\n\n🇺🇸 Giant wave") and l.endswith("#surf")
+    with pytest.raises(ValueError): legenda.limpar({"legenda": "a"}, cfg, "")

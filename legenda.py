@@ -9,9 +9,15 @@ MODELO = os.environ.get("MODELO_IA") or "claude-sonnet-5-5"
 
 def limpar(dados, cfg, credito):
     titulo = re.sub(r"\s+", " ", str(dados.get("titulo", ""))).strip()[:90]
-    corpo = re.sub(r"#\w+", "", str(dados.get("legenda", ""))).strip()
+    limpo = lambda k: re.sub(r"#\w+", "", str(dados.get(k, ""))).strip()[:900]
+    corpo = limpo("legenda")
     if not corpo:
         raise ValueError("IA devolveu legenda vazia")
+    if cfg.get("legenda_bilingue"):
+        en = limpo("legenda_en")
+        if not en:
+            raise ValueError("IA não devolveu a versão em inglês")
+        corpo = f"🇧🇷 {corpo}\n\n\n🇺🇸 {en}"
     tags = re.findall(r"#\w+", str(dados.get("hashtags", ""))) or cfg["hashtags_reserva"].split()
     return titulo, "\n\n".join(x for x in (corpo[:1500], credito, " ".join(tags[:5])) if x)
 
@@ -30,7 +36,7 @@ def gerar(item, imagens, cfg):
             "números, nomes, lugares nem datas; sem informação, descreva a cena com curiosidade. Não "
             "identifique pessoas pelo rosto. Linguagem simples, de gente. Responda só um JSON com: "
             "titulo (até 70 caracteres, sem emoji, vai escrito no vídeo), legenda (2 a 4 frases, sem "
-            "hashtags), hashtags (5, numa string), publicar (false se tiver violência explícita, nudez, "
+            "hashtags), " + ("legenda_en (a mesma legenda em inglês natural, sem hashtags), " if cfg.get("legenda_bilingue") else "") + "hashtags (5, numa string), publicar (false se tiver violência explícita, nudez, "
             "criança em situação delicada, acidente com vítima ou acusação contra alguém) e motivo."),
         messages=[{"role": "user", "content": conteudo}])
     bruto = "".join(getattr(b, "text", "") for b in r.content)
