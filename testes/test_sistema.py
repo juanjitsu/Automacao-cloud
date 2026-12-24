@@ -23,6 +23,7 @@ class Falso:
 @pytest.fixture(autouse=True)
 def sem_rede(monkeypatch):
     monkeypatch.setattr(fontes, "nasa", lambda b: iter(())); monkeypatch.setattr(fontes, "pexels", lambda b: iter(()))
+    monkeypatch.setattr(fontes, "perfil", lambda n, q: iter(()))
     monkeypatch.setenv("IG_USER_ID", "1")
 
 def clipe(p, tam="640x360", s=4, audio=True):
@@ -52,7 +53,7 @@ def test_barrado_vai_para_erro(tmp_path):
 
 def test_links_e_legenda():
     assert list(fontes.interpretar_links("oi\nhttps://a.b/c | @z | um gato\nhttps://d.e")) == [("https://a.b/c","@z","um gato"),("https://d.e","","")]
-    t, l = legenda.limpar({"titulo": "T", "legenda": "Oi #a", "hashtags": "#1a #2a #3a #4a #5a #6a"}, CFG, "Vídeo: NASA")
+    t, l = legenda.limpar({"titulo": "T", "legenda": "Oi #a", "hashtags": "#1a #2a #3a #4a #5a #6a"}, dict(CFG, legenda_bilingue=False), "Vídeo: NASA")
     assert l.count("#") == 5 and "Vídeo: NASA" in l
 
 def test_ritmo():
