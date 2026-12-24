@@ -2,9 +2,11 @@
   "nome_da_pagina": "Wave Club",
   "arroba": "@waveclub2",
   "idioma": "português do Brasil",
-  "tema": "curiosidades e vídeos aleatórios impressionantes",
-  "hashtags_reserva": "#curiosidades #fatos #vocesabia #mundo #incrivel",
-  "perfis_fonte": [],
+  "tema": "surf e ondas gigantes, especialmente as ondas de Nazaré, em Portugal",
+  "hashtags_reserva": "#surf #nazare #bigwave #ondasgigantes #portugal",
+  "perfis_fonte": [
+    "gigantesdenazare"
+  ],
   "reels_por_perfil": 5,
   "revisar_antes_de_postar": true,
   "titulo_na_tela": false,
