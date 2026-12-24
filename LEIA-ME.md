@@ -86,7 +86,7 @@ Settings → Secrets and variables → Actions → New repository secret.
 ### 6. config.json
 Preencha `nome_da_pagina`, `arroba`, `tema` e a lista `perfis_fonte`
 (sem @, ex: `["perfil1", "perfil2"]`). Para usar sua marca d'água em vez do
-@ escrito, coloque um `logo.png` (fundo transparente) na pasta `marca/`.
+@ escrito, coloque um `logo.png` (fundo transparente) na pasta `marca/`. Para colar um clipe no fim de cada vídeo, coloque `marca/outro.mp4`.
 
 ### 7. Ligar
 1. Actions → **1. Verificar chaves** → Run workflow. Tudo tem que dar `OK`.

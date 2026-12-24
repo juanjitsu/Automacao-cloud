@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 L, A = 1080, 1920
 FONTE = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 LOGO = pathlib.Path(__file__).parent / "marca" / "logo.png"
+OUTRO = pathlib.Path(__file__).parent / "marca" / "outro.mp4"  # clipe final, opcional
 
 
 def rodar(cmd):
@@ -73,24 +74,42 @@ def camada(titulo, arroba, destino):
     im.save(destino)
 
 
-def preparar(origem, destino, titulo, arroba, maximo, pasta):
+def preparar(origem, destino, titulo, arroba, maximo, pasta, outro=None):
+    outro = OUTRO if outro is None else outro
     dur, tem_audio = sondar(origem)
     if dur < 3:
         raise RuntimeError(f"vídeo curto demais ({dur:.1f}s)")
     final = min(dur, maximo)
     png = pathlib.Path(pasta) / "camada.png"
     camada(titulo, arroba, png)
+    entradas = ["-i", str(origem), "-i", str(png)]
+    som = "[0:a:0]"
+    if not tem_audio:
+        entradas += ["-f", "lavfi", "-t", f"{final:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
+        som = "[2:a]"
+    aud = "aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo"
     filtro = (
-        "[0:v]setpts=PTS-STARTPTS,split[a][b];"
+        f"[0:v]trim=duration={final:.3f},setpts=PTS-STARTPTS,split[a][b];"
         f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=12:2,scale={L}:{A},setsar=1[f];"
         f"[b]scale={L}:{A}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1[v];"
-        "[f][v]overlay=(W-w)/2:(H-h)/2[c];[c][1:v]overlay=0:0,fps=30,format=yuv420p[o]")
-    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(origem), "-i", str(png)]
-    if not tem_audio:
-        cmd += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
-    cmd += ["-filter_complex", filtro, "-map", "[o]", "-map", "0:a:0" if tem_audio else "2:a",
-            "-t", f"{final:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "24",
-            "-maxrate", "5M", "-bufsize", "10M", "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
-            "-movflags", "+faststart", str(destino)]
-    rodar(cmd)
+        "[f][v]overlay=(W-w)/2:(H-h)/2[c];[c][1:v]overlay=0:0,fps=30,format=yuv420p[m];"
+        f"{som}atrim=duration={final:.3f},asetpts=PTS-STARTPTS,{aud}[ma];")
+    if outro and pathlib.Path(outro).exists():
+        d_out, audio_out = sondar(outro)
+        n = len([x for x in entradas if x == "-i"])
+        entradas += ["-i", str(outro)]
+        som_out = f"[{n}:a:0]"
+        if not audio_out:
+            entradas += ["-f", "lavfi", "-t", f"{d_out:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
+            som_out = f"[{n + 1}:a]"
+        filtro += (
+            f"[{n}:v]scale={L}:{A}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+            f"pad={L}:{A}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[ov];"
+            f"{som_out}asetpts=PTS-STARTPTS,{aud}[oa];"
+            "[m][ma][ov][oa]concat=n=2:v=1:a=1[o][s]")
+    else:
+        filtro += "[m]null[o];[ma]anull[s]"
+    rodar(["ffmpeg", "-y", "-v", "error", *entradas, "-filter_complex", filtro, "-map", "[o]", "-map", "[s]",
+           "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "5M", "-bufsize", "10M",
+           "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart", str(destino)])
     return final

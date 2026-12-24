@@ -33,7 +33,7 @@ def clipe(p, tam="640x360", s=4, audio=True):
 
 @pytest.mark.parametrize("tam,audio", [("640x360", True), ("360x640", False), ("540x675", True)])
 def test_render(tmp_path, tam, audio):
-    video.preparar(clipe(tmp_path / "a.mp4", tam, audio=audio), tmp_path / "b.mp4", "Título de teste bem comprido para quebrar em mais de uma linha", "@x", 3, tmp_path)
+    video.preparar(clipe(tmp_path / "a.mp4", tam, audio=audio), tmp_path / "b.mp4", "Título de teste bem comprido para quebrar em mais de uma linha", "@x", 3, tmp_path, outro=False)
     dur, som = video.sondar(tmp_path / "b.mp4")
     assert som and 2.8 < dur < 3.3
     assert video.rodar(["ffprobe","-v","error","-select_streams","v","-show_entries","stream=width,height","-of","csv=p=0",str(tmp_path/"b.mp4")]).strip() == "1080,1920"
@@ -95,3 +95,9 @@ def test_cookies_vencidos_falha_o_job(tmp_path, monkeypatch):
     d = Falso(); d.p["entrada"].append(dict(id=clipe(tmp_path / "e.mp4"), name="e.mp4"))
     cfg = dict(CFG, perfis_fonte=["fonte"])
     assert abastecer.main(d, cfg, lambda *a: ("T", "L")) == 1 and len(d.p["revisar"]) == 1
+
+def test_clipe_final(tmp_path):
+    out = clipe(tmp_path / "o.mp4", "720x1280", s=2, audio=False)
+    video.preparar(clipe(tmp_path / "a.mp4", "640x360"), tmp_path / "b.mp4", "", "@x", 3, tmp_path, outro=out)
+    dur, som = video.sondar(tmp_path / "b.mp4")
+    assert som and 4.8 < dur < 5.3
