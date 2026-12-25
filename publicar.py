@@ -20,6 +20,41 @@ def chamar(metodo, caminho, **dados):
     return r.json()
 
 
+# Comentário de convite: sai logo depois do post, pra você fixar no app.
+# (A API não tem como fixar comentário; isso continua manual.)
+SEP = "\nㅤ\n"
+_ABERTURAS = [("Gostou?", "Liked it?"), ("Curtiu?", "Enjoyed it?"), ("Que onda! 🌊", "What a wave! 🌊")]
+_CONVITES = [
+    ("Manda pra aquele amigo que surfa e segue o {a} 🤙", "Send it to your surf buddy and follow {a} 🤙"),
+    ("Compartilha com quem ama o mar e segue o {a} 🌊", "Share it with someone who loves the ocean and follow {a} 🌊"),
+    ("Segue o {a} pra não perder a próxima onda 🔥", "Follow {a} so you don't miss the next wave 🔥"),
+    ("Marca quem teria coragem de dropar essa 👇", "Tag someone who would drop in on this one 👇"),
+    ("Manda pro grupo do surf e segue o {a} 🏄", "Send it to your surf crew and follow {a} 🏄"),
+    ("Compartilha esse e segue o {a} 💪", "Share this and follow {a} 💪"),
+    ("Segue o {a} e marca um amigo aí embaixo 🤙", "Follow {a} and tag a friend below 🤙"),
+]
+
+
+def comentario_convite(arroba, sorteio=None):
+    import random
+    r = sorteio or random
+    (pt0, en0), (pt1, en1) = r.choice(_ABERTURAS), r.choice(_CONVITES)
+    return f"🇧🇷 {pt0} {pt1.format(a=arroba)}{SEP}🇺🇸 {en0} {en1.format(a=arroba)}"
+
+
+def comentar(midia, cfg, chamar):
+    """Falha aqui nunca derruba o post."""
+    if not cfg.get("comentario_fixo"):
+        return None
+    try:
+        cid = chamar("POST", f"{midia}/comments", message=comentario_convite(cfg["arroba"]))["id"]
+        print(f"Comentário de convite publicado ({cid}). Fixe pelo app.")
+        return cid
+    except Exception as e:
+        print(f"AVISO: comentário de convite falhou: {e}")
+        return None
+
+
 def inicio_da_janela(t, cfg):
     i = t.replace(hour=cfg["hora_inicio_utc"], minute=0, second=0, microsecond=0)
     return i if i <= t else i - dt.timedelta(days=1)
@@ -78,6 +113,7 @@ def main(drive=None, cfg=None, chamar=chamar, forcar=False, espera=10):
         drive.marcar(f["id"], estado="postado", media_id=str(midia), postado_em=agora().isoformat())
         drive.mover(f["id"], "fila", "postados")
         print(f"No ar: {f['name']} ({midia})")
+        comentar(midia, cfg, chamar)
     finally:
         try:
             drive.fechar_link(f["id"])

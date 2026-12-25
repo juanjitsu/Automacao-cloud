@@ -70,9 +70,24 @@ def item(**p): return dict(id="v", name="v.mp4", description="oi", appProperties
 
 def test_publicar():
     d = Falso(); d.p["fila"].append(item())
-    r = iter([{"id": "c"}, {"status_code": "IN_PROGRESS"}, {"status_code": "FINISHED"}, {"id": "m"}])
-    publicar.main(d, CFG, lambda *a, **k: next(r), forcar=True, espera=0)
+    r = iter([{"id": "c"}, {"status_code": "IN_PROGRESS"}, {"status_code": "FINISHED"}, {"id": "m"}, {"id": "k"}])
+    chamadas = []
+    def api(m, c, **k): chamadas.append((c, k)); return next(r)
+    publicar.main(d, dict(CFG, comentario_fixo=True), api, forcar=True, espera=0)
     assert d.p["postados"][0]["appProperties"]["media_id"] == "m" and not d.abertos
+    assert chamadas[-1][0] == "m/comments" and "@waveclub2" in chamadas[-1][1]["message"]
+
+def test_comentario_falho_nao_derruba_post():
+    d = Falso(); d.p["fila"].append(item())
+    def api(m, c, **k):
+        if c.endswith("/comments"): raise RuntimeError("sem permissão")
+        return {"id": "m", "status_code": "FINISHED"}
+    publicar.main(d, dict(CFG, comentario_fixo=True), api, forcar=True, espera=0)
+    assert len(d.p["postados"]) == 1
+
+def test_texto_do_comentario():
+    t = publicar.comentario_convite("@waveclub2")
+    assert t.startswith("🇧🇷 ") and "\nㅤ\n🇺🇸 " in t and t.count("@waveclub2") in (0, 2)
 
 def test_nao_duplica_se_cair_no_meio():
     d = Falso(); d.p["fila"].append(item())

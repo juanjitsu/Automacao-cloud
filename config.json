@@ -33,5 +33,6 @@
     "nasa": [],
     "pexels": []
   },
-  "legenda_bilingue": true
+  "legenda_bilingue": true,
+  "comentario_fixo": true
 }
